@@ -15,9 +15,9 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
-# ---------------------------------------------------------------------------
+
 # Environment & Config
-# ---------------------------------------------------------------------------
+
 
 load_dotenv()
 
@@ -25,14 +25,11 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 GEOAPIFY_API_KEY = os.getenv("GEOAPIFY_API_KEY")
 TICKETMASTER_API_KEY = os.getenv("TICKETMASTER_API_KEY")
 
-# Simple access token for your API (set this in .env)
-# Example line in .env file:
-# API_ACCESS_TOKEN=supersecret123
+
 API_ACCESS_TOKEN = os.getenv("API_ACCESS_TOKEN")
 
-# ---------------------------------------------------------------------------
+
 # Database setup (SQLite file travel.db next to main.py)
-# ---------------------------------------------------------------------------
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "travel.db")
@@ -51,9 +48,9 @@ def get_session() -> Session:
         yield session
 
 
-# ---------------------------------------------------------------------------
+
 # Security – X-Access-Token header
-# ---------------------------------------------------------------------------
+
 
 api_key_header = APIKeyHeader(name="X-Access-Token", auto_error=False)
 
@@ -73,9 +70,9 @@ def require_token(api_key: Optional[str] = Security(api_key_header)):
         raise HTTPException(status_code=401, detail="Invalid or missing access token")
 
 
-# ---------------------------------------------------------------------------
-# Database models (SQLModel) – these become tables in SQLite
-# ---------------------------------------------------------------------------
+
+# Database models (SQLModel) 
+
 
 class User(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)  # auto-increment
@@ -113,9 +110,8 @@ class Trip(SQLModel, table=True):
     endDate: date
 
 
-# ---------------------------------------------------------------------------
 # API Models (Pydantic style) – request/response schemas
-# ---------------------------------------------------------------------------
+
 
 
 class UserCreate(BaseModel):
@@ -199,9 +195,9 @@ class EventsResponse(BaseModel):
     events: List[Event]
 
 
-# ---------------------------------------------------------------------------
-# Helper functions to convert profile DB <-> API models
-# ---------------------------------------------------------------------------
+
+# Helper functions to convert profile DB to API models
+
 
 def profile_db_to_api(p: UserProfileDB) -> UserProfile:
     interests = [s for s in p.interests_raw.split(",") if s.strip()] if p.interests_raw else []
@@ -227,9 +223,8 @@ def profile_api_to_db(profile: UserProfile) -> UserProfileDB:
     )
 
 
-# ---------------------------------------------------------------------------
 # FastAPI app
-# ---------------------------------------------------------------------------
+
 
 app = FastAPI(
     title="Travel Planner API",
@@ -245,9 +240,8 @@ def on_startup():
     create_db_and_tables()
 
 
-# ---------------------------------------------------------------------------
 # Routers – these give you categories in Swagger UI
-# ---------------------------------------------------------------------------
+
 
 users_router = APIRouter(
     prefix="/users",
@@ -288,18 +282,15 @@ recs_router = APIRouter(
 )
 
 
-# ---------------------------------------------------------------------------
 # Root (unprotected)
-# ---------------------------------------------------------------------------
 
 @app.get("/", tags=["Root"])
 def read_root():
     return {"message": "Travel Planner API is running with SQLite!"}
 
 
-# ---------------------------------------------------------------------------
 # Users endpoints
-# ---------------------------------------------------------------------------
+
 
 @users_router.post("", response_model=User)
 def create_user(user_in: UserCreate, session: Session = Depends(get_session)):
@@ -354,9 +345,8 @@ def get_profile(user_id: int, session: Session = Depends(get_session)):
     return profile_db_to_api(db_obj)
 
 
-# ---------------------------------------------------------------------------
 # Destinations endpoints
-# ---------------------------------------------------------------------------
+
 
 @destinations_router.post("", response_model=Destination)
 def create_destination(dest_in: DestinationCreate, session: Session = Depends(get_session)):
@@ -380,9 +370,8 @@ def get_destination(dest_id: int, session: Session = Depends(get_session)):
     return dest
 
 
-# ---------------------------------------------------------------------------
 # Trips endpoints
-# ---------------------------------------------------------------------------
+
 
 @trips_router.post("", response_model=Trip)
 def create_trip(trip_in: TripCreate, session: Session = Depends(get_session)):
@@ -412,9 +401,8 @@ def get_trip(trip_id: int, session: Session = Depends(get_session)):
     return trip
 
 
-# ---------------------------------------------------------------------------
 # Weather endpoint (OpenWeather)
-# ---------------------------------------------------------------------------
+
 
 @weather_router.get("/weather", response_model=WeatherResponse)
 async def get_weather(lat: float, lng: float):
@@ -458,10 +446,8 @@ async def get_weather(lat: float, lng: float):
         source="openweather",
     )
 
-
-# ---------------------------------------------------------------------------
 # Attractions endpoint (Geoapify Places)
-# ---------------------------------------------------------------------------
+
 
 @attractions_router.get("/explore/attractions", response_model=ExploreResponse)
 async def explore_attractions(
@@ -522,9 +508,8 @@ async def explore_attractions(
     )
 
 
-# ---------------------------------------------------------------------------
 # Events endpoint (Ticketmaster + mock fallback)
-# ---------------------------------------------------------------------------
+
 
 @events_router.get("/events", response_model=EventsResponse)
 async def get_events(
@@ -606,9 +591,7 @@ async def get_events(
     )
 
 
-# ---------------------------------------------------------------------------
 # Recommendations endpoint (combines DB + APIs)
-# ---------------------------------------------------------------------------
 
 @recs_router.get("/trips/{trip_id}/recommendations", response_model=List[Recommendation])
 async def get_recommendations(trip_id: int, session: Session = Depends(get_session)):
@@ -751,7 +734,7 @@ async def get_recommendations(trip_id: int, session: Session = Depends(get_sessi
             except Exception:
                 pass
 
-    # --- Build recommendations ---
+ 
     recs: List[Recommendation] = []
 
     if current_temp is not None:
