@@ -1,23 +1,16 @@
-# Travel Planner API
+# Travel Planner API (FastAPI)
 
-A FastAPI-based Travel and Tourism Recommendation API.
-
-The API allows users to create profiles, plan trips, and receive personalised travel recommendations based on:
-- Weather conditions
-- Nearby attractions
-- Local events
+A FastAPI Travel Planner API that stores Users, Destinations, Trips, and Profiles in SQLite and integrates external APIs for Weather, Attractions, and Events. Protected endpoints require an access token header.
 
 ## Tech Stack
-- FastAPI (Python)
-- SQLite (SQLModel ORM)
-- External APIs: OpenWeather, Geoapify, Ticketmaster
-- Simple access-token authentication
-- Swagger UI for testing
+- Python 3.11+
+- FastAPI + Uvicorn
+- SQLModel + SQLite
+- httpx
+- GitHub Actions CI
 
-## Setup Instructions
-
-1. Clone the repository
-2. Create a virtual environment
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
+## Setup (Windows)
+```bash
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt

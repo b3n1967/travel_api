@@ -1,15 +1,5 @@
-# env / secrets
-.env
-
-# python
+.venv/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
-
-# venv
-.venv/
-venv/
-
-# local db
-*.db
+.env
+travel.db
